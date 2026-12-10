@@ -1,15 +1,15 @@
 {
-  "capital": 939.4180975274088,
-  "position": 0.0,
-  "entry_price": 0.0,
-  "entry_time": "",
-  "last_candle": "2026-12-10 00:00:00+00:00",
+  "capital": 0.0,
+  "position": 15.437551288154681,
+  "entry_price": 60.792,
+  "entry_time": "2026-12-10 16:00:00+00:00",
+  "last_candle": "2026-12-10 16:00:00+00:00",
   "total_trades": 14,
   "wins": 7,
   "losses": 7,
   "total_pnl": -46.86061912496564,
   "last_exit_candle": "2026-12-03 12:00:00+00:00",
   "consecutive_losses": 0,
-  "peak_price": 0.0,
+  "peak_price": 60.792,
   "last_exit_was_stop": false
 }
