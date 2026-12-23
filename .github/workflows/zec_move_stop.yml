@@ -14,6 +14,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 2026-12-24：預設會拿「觸發當下」的版本；GitHub 排隊延遲時會讀到舊帳本（HYPE 帳本失憶事故），改抓開跑當下最新的 main
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -67,13 +70,19 @@ jobs:
           "
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          BASE=$(git rev-parse HEAD)   # 本次執行讀到的帳本版本
+          OWN="live_portfolio_zec_t.json"
           git add live_portfolio_zec_t.json
           git commit -m "chore: ZEC止損手動調整至 ${{ github.event.inputs.new_stop_price }}"
-          git pull --rebase -X theirs origin main || true
+          git fetch -q origin main
+          if ! git diff --quiet "$BASE" origin/main -- $OWN; then
+            echo "::error::帳本在調整期間被實盤執行更新，拒絕覆蓋，請重新執行一次"; exit 1
+          fi
+          git rebase -X theirs origin/main
           git push
 
       - name: Telegram 通知
-        if: always()
+        if: success()
         run: |
           curl -s -X POST "https://api.telegram.org/bot${{ secrets.TELEGRAM_TOKEN }}/sendMessage" \
             -d chat_id="${{ secrets.TELEGRAM_CHAT_ID }}" \

@@ -23,6 +23,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # 2026-12-24：預設會拿「觸發當下」的版本；GitHub 排隊延遲時會讀到舊帳本（HYPE 帳本失憶事故），改抓開跑當下最新的 main
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -49,11 +52,18 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
+          BASE=$(git rev-parse HEAD)   # 本次執行讀到的帳本版本
+          OWN="paper_portfolio_hype_ts.json paper_trade_log_hype_ts.csv"
           git add paper_portfolio_hype_ts.json 2>/dev/null || true
           git add paper_trade_log_hype_ts.csv 2>/dev/null || true
           git diff --cached --quiet || git commit -m "🔻PAPER HYPE-TS $(date -u '+%Y-%m-%d %H:%M UTC') 更新"
           for i in 1 2 3 4 5; do
-            git pull --rebase -X theirs origin main || { git rebase --abort 2>/dev/null || true; sleep 2; continue; }
+            git fetch -q origin main
+            # 樂觀鎖（2026-12-24）：自己的帳本若在本次執行期間被別的執行改過，本次結果是用舊帳本算的，拒絕覆蓋
+            if ! git diff --quiet "$BASE" origin/main -- $OWN; then
+              echo "::error::帳本在本次執行期間已被其他執行更新，拒絕覆蓋（$OWN）"; exit 1
+            fi
+            git rebase -X theirs origin/main || { git rebase --abort 2>/dev/null || true; sleep 2; continue; }
             if git push; then exit 0; fi
             sleep $((RANDOM % 8 + 2))
           done
