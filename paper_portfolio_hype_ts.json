@@ -3,13 +3,13 @@
   "position": 0.0,
   "entry_price": 0.0,
   "entry_time": "",
-  "last_candle": "2026-12-23 16:00:00+00:00",
+  "last_candle": "2026-12-23 20:00:00+00:00",
   "total_trades": 18,
   "wins": 7,
   "losses": 11,
   "total_pnl": -141.77188505060883,
   "last_exit_candle": "2026-12-21 20:00:00+00:00",
-  "consecutive_losses": 3,
+  "consecutive_losses": 2,
   "peak_price": 0.0,
   "last_exit_was_stop": false
 }
